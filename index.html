@@ -1,0 +1,860 @@
+<html lang="pt-BR"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roda da Fortuna</title>
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Lato', sans-serif;
+            background: #0a0f1e;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        .outer-wrap {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1a1f35 0%, #0a0f1e 100%);
+            overflow-y: auto;
+            z-index: 1;
+        }
+
+        .logo-w {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            padding: 30px 20px 20px;
+        }
+
+        .logo-w img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .timer {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid #ffd700;
+            border-radius: 50px;
+            padding: 12px 25px;
+            font-size: 28px;
+            font-weight: 700;
+            color: #ffd700;
+        }
+
+        .main-web {
+            position: relative;
+            z-index: 2;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            display: flex;
+            gap: 30px;
+        }
+
+        .sidebar-web {
+            width: 300px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            border-radius: 20px;
+            padding: 25px;
+        }
+
+        .user-greeting {
+            text-align: center;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 215, 0, 0.2);
+        }
+
+        .user-greeting span {
+            color: #ffd700;
+            font-weight: 700;
+            font-size: 20px;
+        }
+
+        .spins-card {
+            background: linear-gradient(135deg, #1a1f35, #0f1428);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+            text-align: center;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .spins-card .spins-count {
+            font-size: 48px;
+            font-weight: 700;
+            color: #ffd700;
+        }
+
+        .icons ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .icons .list {
+            margin-bottom: 10px;
+        }
+
+        .icons .list a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            color: #fff;
+            text-decoration: none;
+        }
+
+        .icons .list a:hover {
+            background: rgba(255, 215, 0, 0.1);
+        }
+
+        .icons .list i {
+            width: 24px;
+            color: #ffd700;
+        }
+
+        .icons .list .badge {
+            background: #ffd700;
+            color: #000;
+            border-radius: 20px;
+            padding: 2px 8px;
+            margin-left: auto;
+        }
+
+        /* ===== RODA DA FORTUNA ===== */
+        .wheel-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #wheel {
+            position: relative;
+            width: 800px;
+            height: 800px;
+            margin: 0 auto;
+        }
+
+        #inner-wheel {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: url('https://z8games.akamaized.net/cfbr/images3/260120_wheel_base.webp') no-repeat center center;
+            background-size: cover;
+            transition: transform 8s cubic-bezier(0.15, 0.87, 0.24, 1);
+            border-radius: 50%;
+        }
+
+        /* SETA VERMELHA - MOVIDA 1 CM PARA ESQUERDA */
+        .red-arrow {
+            position: absolute;
+            top: -25px;
+            left: calc(50% - 10px);
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 30px solid transparent;
+            border-right: 30px solid transparent;
+            border-top: 50px solid #ff0000;
+            z-index: 30;
+            filter: drop-shadow(0 0 15px #ff0000);
+            animation: pulse 1.5s infinite;
+        }
+
+        /* PONTO VERMELHO NO CENTRO DA SETA - TAMBÉM MOVIDO */
+        .arrow-center-dot {
+            position: absolute;
+            top: -55px;
+            left: calc(50% - 10px);
+            transform: translateX(-50%);
+            width: 16px;
+            height: 16px;
+            background: #ff0000;
+            border: 3px solid white;
+            border-radius: 50%;
+            z-index: 31;
+            box-shadow: 0 0 20px #ff0000;
+            animation: pulseDot 1s infinite;
+        }
+
+        @keyframes pulseDot {
+            0% { box-shadow: 0 0 10px #ff0000; }
+            50% { box-shadow: 0 0 30px #ff0000; }
+            100% { box-shadow: 0 0 10px #ff0000; }
+        }
+
+        @keyframes pulse {
+            0% { filter: drop-shadow(0 0 10px #ff0000); }
+            50% { filter: drop-shadow(0 0 25px #ff0000); }
+            100% { filter: drop-shadow(0 0 10px #ff0000); }
+        }
+
+        .weapon-container {
+            position: absolute;
+            width: 250px;
+            text-align: center;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+        }
+
+        /* PONTO BRANCO NO CENTRO DE CADA ITEM */
+        .item-center-dot {
+            position: absolute;
+            top: 105px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 12px;
+            height: 12px;
+            background: white;
+            border: 2px solid #ffd700;
+            border-radius: 50%;
+            z-index: 25;
+            box-shadow: 0 0 15px white;
+        }
+
+        /* Posicionamento dos 12 itens - AJUSTADO PARA IMAGENS MAIORES */
+        .pos-1  { transform: translate(-50%, -50%) rotate(0deg)    translateX(320px) rotate(0deg); }
+        .pos-2  { transform: translate(-50%, -50%) rotate(30deg)   translateX(320px) rotate(-30deg); }
+        .pos-3  { transform: translate(-50%, -50%) rotate(60deg)   translateX(320px) rotate(-60deg); }
+        .pos-4  { transform: translate(-50%, -50%) rotate(90deg)   translateX(320px) rotate(-90deg); }
+        .pos-5  { transform: translate(-50%, -50%) rotate(120deg)  translateX(320px) rotate(-120deg); }
+        .pos-6  { transform: translate(-50%, -50%) rotate(150deg)  translateX(320px) rotate(-150deg); }
+        .pos-7  { transform: translate(-50%, -50%) rotate(180deg)  translateX(320px) rotate(-180deg); }
+        .pos-8  { transform: translate(-50%, -50%) rotate(210deg)  translateX(320px) rotate(-210deg); }
+        .pos-9  { transform: translate(-50%, -50%) rotate(240deg)  translateX(320px) rotate(-240deg); }
+        .pos-10 { transform: translate(-50%, -50%) rotate(270deg)  translateX(320px) rotate(-270deg); }
+        .pos-11 { transform: translate(-50%, -50%) rotate(300deg)  translateX(320px) rotate(-300deg); }
+        .pos-12 { transform: translate(-50%, -50%) rotate(330deg)  translateX(320px) rotate(-330deg); }
+
+        /* IMAGEM DO ITEM - 3X MAIOR! */
+        .weapon-image {
+            width: 210px;
+            height: 210px;
+            margin: 0 auto 10px;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.9));
+        }
+
+        /* Nome do item - MAIOR */
+        .weapon-name {
+            color: #fff;
+            font-size: 14px;
+            font-weight: 700;
+            text-shadow: 2px 2px 3px #000;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 5px 10px;
+            border-radius: 6px;
+            display: inline-block;
+            max-width: 200px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            border: 1px solid #ffd700;
+            letter-spacing: 0.5px;
+        }
+
+        #spin {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 150px;
+            height: 150px;
+            background: url('https://z8games.akamaized.net/cfbr/images3/260120_wheel_spinner.webp') no-repeat center center;
+            background-size: cover;
+            border-radius: 50%;
+            cursor: pointer;
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 30px #ffd700;
+        }
+
+        #spin h4 {
+            color: #ffd700;
+            font-size: 16px;
+            margin: 0;
+            font-weight: 700;
+        }
+
+        #spin h1 {
+            color: #fff;
+            font-size: 42px;
+            font-weight: 700;
+            margin: 5px 0;
+        }
+
+        #spin h6 {
+            color: #aaa;
+            font-size: 12px;
+            margin: 0;
+        }
+
+        .inner-spin-hover-effect {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 170px;
+            height: 170px;
+            background: url('https://z8games.akamaized.net/cfbr/images3/260120_wheel_innerlight.webp') no-repeat center center;
+            background-size: cover;
+            pointer-events: none;
+            animation: rotate 10s linear infinite;
+            z-index: 15;
+        }
+
+        @keyframes rotate {
+            from { transform: translate(-50%, -50%) rotate(0deg); }
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        #con-toogle {
+            position: absolute;
+            bottom: -60px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 30;
+        }
+
+        .Switch {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 40px;
+            padding: 8px;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            cursor: pointer;
+        }
+
+        .Switch .Toggle {
+            width: 50px;
+            height: 50px;
+            background: #ffd700;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #000;
+            font-size: 20px;
+        }
+
+        .Switch.Off .Toggle {
+            background: #333;
+            color: #aaa;
+        }
+
+        .Switch span {
+            color: #fff;
+            font-weight: 700;
+            padding: 0 15px;
+            font-size: 16px;
+        }
+
+        .modal-content {
+            background: #1a1f35;
+            border: 2px solid #ffd700;
+            border-radius: 15px;
+        }
+
+        .modal-title {
+            color: #ffd700;
+            font-size: 24px;
+        }
+
+        .reward-item {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            height: 100%;
+        }
+
+        .reward-img {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 10px;
+        }
+
+        .reward-img img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .copy_r {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            color: #aaa;
+            font-size: 12px;
+            z-index: 2;
+        }
+    </style>
+</head>
+<body>
+    <div class="outer-wrap">
+        <div class="logo-w">
+            <img src="https://z8games.akamaized.net/cfbr/images3/260120_title_main_desktop.webp" alt="Roda da Fortuna">
+            <div class="timer" id="timer">23<span>H</span> 58<span>M</span> 06<span>S</span></div>
+        </div>
+
+        <div class="main-web">
+            <div class="sidebar-web">
+                <div class="user-greeting">
+                    <p>Olá, <span id="userName">Jogador</span></p>
+                </div>
+
+                <div class="spins-card">
+                    <h3>FICHAS</h3>
+                    <div class="spins-count" id="spinsCount">200</div>
+                    <div>Próxima: <span id="nextRefill">00:00</span></div>
+                </div>
+
+                <div class="icons">
+                    <ul>
+                        <li class="list">
+                            <a href="#" data-bs-toggle="modal" data-bs-target="#rewardsModal">
+                                <i class="fas fa-gift"></i> Prêmios
+                            </a>
+                        </li>
+                        <li class="list">
+                            <a href="#" data-bs-toggle="modal" data-bs-target="#myRewardsModal">
+                                <i class="fas fa-box"></i> Meus Prêmios
+                                <span class="badge" id="myRewardsCount">0</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="wheel-container">
+                <div id="wheel">
+                    <!-- SETA VERMELHA - MOVIDA 1 CM PARA ESQUERDA -->
+                    <div class="red-arrow"></div>
+                    
+                    <!-- PONTO VERMELHO NO CENTRO DA SETA - TAMBÉM MOVIDO -->
+                    <div class="arrow-center-dot"></div>
+                    
+                    <div id="inner-wheel" style="transform: rotate(0deg);">
+                    <div class="weapon-container pos-1">
+                        <div class="weapon-image" style="background-image: url('https://z8games.akamaized.net/cfbr/images3/w3__E__Barrett_M82A1_Royal_Dragon4_1_day_wheel.png');"></div>
+                        <div class="weapon-name">Barrett Dragon</div>
+                        <!-- PONTO BRANCO NO CENTRO DE CADA ITEM -->
+                        <div class="item-center-dot"></div>
+                    </div>
+                
+                    <div class="weapon-container pos-2">
+                        <div class="weapon-image" style="background-image: url('https://z8games.akamaized.net/cfbr/images3/DesertEagle_Rio_a.png');"></div>
+                        <div class="weapon-name">Desert Eagle</div>
+                        <!-- PONTO BRANCO NO CENTRO DE CADA ITEM -->
+                        <div class="item-center-dot"></div>
+                    </div>
+                
+                    <div class="weapon-container pos-3">
+                        <div class="weapon-image" style="background-image: url('https://z8games.akamaized.net/cfbr/images3/C3084_wheel.png');"></div>
+                        <div class="weapon-name">C4 Especial</div>
+                        <!-- PONTO BRANCO NO CENTRO DE CADA ITEM -->
+                        <div class="item-center-dot"></div>
+                    </div>
+                
+                    <div class="weapon-container pos-4">
+                        <div class="weapon-image" style="background-image: url('https://z8games.akamaized.net/cfbr/images3/C8861_wheel.png');"></div>
+                        <div class="weapon-name">Item Misterioso</div>
+                        <!-- PONTO BRANCO NO CENTRO DE CADA ITEM -->
+                        <div class="item-center-dot"></div>
+                    </div>
+                
+                    <div class="weapon-container pos-5">
+                        <div class="weapon-image" style="background-image: url('https://z8games.akamaized.net/cfbr/images3/C9927_wheel.png');"></div>
+                        <div class="weapon-name">Colecionável</div>
+                        <!-- PONTO BRANCO NO CENTRO DE CADA ITEM -->
+                        <div class="item-center-dot"></div>
+                    </div>
+                
+                    <div class="weapon-container pos-6">
+                        <div class="weapon-image" style="background-image: url('https://z8games.akamaized.net/cfbr/images3/w1_AK_47_S_Sakura_1_Day_wheel.png');"></div>
+                        <div class="weapon-name">AK-47 Sakura</div>
+                        <!-- PONTO BRANCO NO CENTRO DE CADA ITEM -->
+                        <div class="item-center-dot"></div>
+                    </div>
+                
+                    <div class="weapon-container pos-7">
+                        <div class="weapon-image" style="background-image: url('https://z8games.akamaized.net/cfbr/images3/flash_guard_wheel.png');"></div>
+                        <div class="weapon-name">Flash Guard</div>
+                        <!-- PONTO BRANCO NO CENTRO DE CADA ITEM -->
+                        <div class="item-center-dot"></div>
+                    </div>
+                
+                    <div class="weapon-container pos-8">
+                        <div class="weapon-image" style="background-image: url('https://z8games.akamaized.net/cfbr/images3/C3026_wheel.png');"></div>
+                        <div class="weapon-name">Item Coleção</div>
+                        <!-- PONTO BRANCO NO CENTRO DE CADA ITEM -->
+                        <div class="item-center-dot"></div>
+                    </div>
+                
+                    <div class="weapon-container pos-9">
+                        <div class="weapon-image" style="background-image: url('https://z8games.akamaized.net/cfbr/images3/260116_piece_3_wheel.png');"></div>
+                        <div class="weapon-name">Peça Ouro</div>
+                        <!-- PONTO BRANCO NO CENTRO DE CADA ITEM -->
+                        <div class="item-center-dot"></div>
+                    </div>
+                
+                    <div class="weapon-container pos-10">
+                        <div class="weapon-image" style="background-image: url('https://z8games.akamaized.net/cfbr/images3/br_backpack_wheel.png');"></div>
+                        <div class="weapon-name">Mochila BR</div>
+                        <!-- PONTO BRANCO NO CENTRO DE CADA ITEM -->
+                        <div class="item-center-dot"></div>
+                    </div>
+                
+                    <div class="weapon-container pos-11">
+                        <div class="weapon-image" style="background-image: url('https://z8games.akamaized.net/cfbr/images3/s_m4a1_beast_wheel.png');"></div>
+                        <div class="weapon-name">M4A1 Beast</div>
+                        <!-- PONTO BRANCO NO CENTRO DE CADA ITEM -->
+                        <div class="item-center-dot"></div>
+                    </div>
+                
+                    <div class="weapon-container pos-12">
+                        <div class="weapon-image" style="background-image: url('https://z8games.akamaized.net/cfbr/images3/Anniversary_hat_wheel.png');"></div>
+                        <div class="weapon-name">Chapéu</div>
+                        <!-- PONTO BRANCO NO CENTRO DE CADA ITEM -->
+                        <div class="item-center-dot"></div>
+                    </div>
+                </div>
+                    
+                    <div id="spin" onclick="spinWheel()">
+                        <h4>RODAR</h4>
+                        <h1 id="spinsLeft">200</h1>
+                        <h6 id="autoSpinStatus">AUTO: Off</h6>
+                    </div>
+                    <div class="inner-spin-hover-effect"></div>
+                    
+                    <div id="con-toogle">
+                        <div class="Switch Off" onclick="toggleAutoSpin()">
+                            <div class="Toggle"><i class="fas fa-bars"></i></div>
+                            <span>AUTO OFF</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="copy_r">© 2025 Roda da Fortuna</div>
+    </div>
+
+    <!-- Modais -->
+    <div class="modal fade" id="rewardsModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">PRÊMIOS</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row" id="rewardsList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="myRewardsModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">MEUS PRÊMIOS</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="myRewardsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="resultModal" tabindex="-1">
+        <div class="modal-dialog modal-sm">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">PARABÉNS!</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <img id="resultImage" src="" style="max-width: 200px; margin-bottom: 15px;">
+                    <h4 id="resultName" class="text-warning" style="font-size: 24px;"></h4>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // ============================================
+        // ITENS DA RODA
+        // ============================================
+        
+        const WHEEL_ITEMS = [
+            { id: 1, name: 'Barrett Dragon', image: 'https://z8games.akamaized.net/cfbr/images3/w3__E__Barrett_M82A1_Royal_Dragon4_1_day_wheel.png' },
+            { id: 2, name: 'Desert Eagle', image: 'https://z8games.akamaized.net/cfbr/images3/DesertEagle_Rio_a.png' },
+            { id: 3, name: 'C4 Especial', image: 'https://z8games.akamaized.net/cfbr/images3/C3084_wheel.png' },
+            { id: 4, name: 'Item Misterioso', image: 'https://z8games.akamaized.net/cfbr/images3/C8861_wheel.png' },
+            { id: 5, name: 'Colecionável', image: 'https://z8games.akamaized.net/cfbr/images3/C9927_wheel.png' },
+            { id: 6, name: 'AK-47 Sakura', image: 'https://z8games.akamaized.net/cfbr/images3/w1_AK_47_S_Sakura_1_Day_wheel.png' },
+            { id: 7, name: 'Flash Guard', image: 'https://z8games.akamaized.net/cfbr/images3/flash_guard_wheel.png' },
+            { id: 8, name: 'Item Coleção', image: 'https://z8games.akamaized.net/cfbr/images3/C3026_wheel.png' },
+            { id: 9, name: 'Peça Ouro', image: 'https://z8games.akamaized.net/cfbr/images3/260116_piece_3_wheel.png' },
+            { id: 10, name: 'Mochila BR', image: 'https://z8games.akamaized.net/cfbr/images3/br_backpack_wheel.png' },
+            { id: 11, name: 'M4A1 Beast', image: 'https://z8games.akamaized.net/cfbr/images3/s_m4a1_beast_wheel.png' },
+            { id: 12, name: 'Chapéu', image: 'https://z8games.akamaized.net/cfbr/images3/Anniversary_hat_wheel.png' }
+        ];
+
+        let spins = 200;
+        let autoSpin = false;
+        let myRewards = [];
+        let lastRefillTime = Date.now();
+        let isSpinning = false;
+
+        // ============================================
+        // INICIALIZAR RODA - COM PONTOS BRANCOS NO CENTRO
+        // ============================================
+        
+        function initializeWheel() {
+            const wheel = document.getElementById('inner-wheel');
+            let html = '';
+            
+            for (let i = 0; i < 12; i++) {
+                const item = WHEEL_ITEMS[i];
+                const position = i + 1;
+                
+                html += `
+                    <div class="weapon-container pos-${position}">
+                        <div class="weapon-image" style="background-image: url('${item.image}');"></div>
+                        <div class="weapon-name">${item.name}</div>
+                        <!-- PONTO BRANCO NO CENTRO DE CADA ITEM -->
+                        <div class="item-center-dot"></div>
+                    </div>
+                `;
+            }
+            
+            wheel.innerHTML = html;
+        }
+
+        // ============================================
+        // FUNÇÃO CORRIGIDA - GIRAR A RODA (ITEM CENTRALIZADO)
+        // ============================================
+        
+        function spinWheel() {
+            if (spins <= 0) {
+                alert('Sem fichas! Aguarde a recarga.');
+                return;
+            }
+
+            if (isSpinning) return;
+
+            isSpinning = true;
+            spins--;
+            updateSpinsDisplay();
+
+            const wheel = document.getElementById('inner-wheel');
+
+            // 🎯 SORTEIA O ITEM PRIMEIRO
+            const index = Math.floor(Math.random() * WHEEL_ITEMS.length);
+            const winningItem = WHEEL_ITEMS[index];
+
+            // 🎰 CADA ITEM = 30°
+            const itemAngle = 360 / WHEEL_ITEMS.length;
+
+            // 🔴 Ângulo da ponta da seta (topo)
+            const arrowAngle = 270;
+
+            // 🎯 Centro do item escolhido (agora com +15° para centralizar!)
+            const itemCenterAngle = (index * itemAngle) + (itemAngle / 2);
+
+            // 🔄 Quanto girar para alinhar o CENTRO do item com a seta
+            const targetAngle = arrowAngle - itemCenterAngle;
+
+            // 🎡 Voltas extras para animação bonita (15 a 25 voltas)
+            const spinsCount = 15 + Math.floor(Math.random() * 10);
+
+            const totalRotation = (spinsCount * 360) + targetAngle;
+
+            console.log('===== GIRANDO (CENTRALIZADO) =====');
+            console.log(`Item sorteado: ${winningItem.name} (índice ${index})`);
+            console.log(`Ângulo do centro do item: ${itemCenterAngle}°`);
+            console.log(`Ângulo alvo (seta): ${arrowAngle}°`);
+            console.log(`Rotação necessária: ${targetAngle}°`);
+            console.log(`Voltas extras: ${spinsCount}`);
+            console.log(`Rotação total: ${totalRotation}°`);
+
+            // RESET
+            wheel.style.transition = 'none';
+            wheel.style.transform = 'rotate(0deg)';
+            void wheel.offsetWidth;
+
+            // GIRAR
+            wheel.style.transition = 'transform 8s cubic-bezier(0.15, 0.87, 0.24, 1)';
+            wheel.style.transform = `rotate(${totalRotation}deg)`;
+
+            // RESULTADO GARANTIDO
+            setTimeout(() => {
+
+                showResult(winningItem);
+                addToMyRewards(winningItem);
+
+                isSpinning = false;
+
+                if (autoSpin && spins > 0) {
+                    spinWheel();
+                } else if (autoSpin && spins === 0) {
+                    autoSpin = false;
+                    updateAutoSpinUI();
+                }
+
+            }, 8100);
+        }
+
+        // ============================================
+        // FUNÇÕES AUXILIARES
+        // ============================================
+        
+        function showResult(item) {
+            document.getElementById('resultImage').src = item.image;
+            document.getElementById('resultName').textContent = item.name;
+            new bootstrap.Modal(document.getElementById('resultModal')).show();
+        }
+
+        function addToMyRewards(item) {
+            myRewards.unshift({ ...item, date: new Date().toLocaleString() });
+            if (myRewards.length > 20) myRewards.pop();
+            
+            document.getElementById('myRewardsCount').textContent = myRewards.length;
+            updateMyRewardsList();
+            localStorage.setItem('myRewards', JSON.stringify(myRewards));
+        }
+
+        function updateMyRewardsList() {
+            const container = document.getElementById('myRewardsList');
+            let html = '';
+            
+            myRewards.forEach(item => {
+                html += `
+                    <div style="display: flex; align-items: center; gap: 15px; background: rgba(0,0,0,0.3); padding: 15px; margin-bottom: 10px; border-radius: 8px;">
+                        <img src="${item.image}" style="width: 70px; height: 70px; object-fit: contain;">
+                        <div>
+                            <h6 style="color: #ffd700; margin: 0; font-size: 16px;">${item.name}</h6>
+                            <small style="color: #aaa; font-size: 12px;">${item.date}</small>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html || '<p class="text-center text-muted">Nenhum prêmio ainda</p>';
+        }
+
+        function updateSpinsDisplay() {
+            document.getElementById('spinsCount').textContent = spins;
+            document.getElementById('spinsLeft').textContent = spins;
+        }
+
+        function refillSpins() {
+            spins = 200;
+            lastRefillTime = Date.now();
+            updateSpinsDisplay();
+        }
+
+        function updateNextRefillTimer() {
+            if (spins < 200) {
+                const nextTime = lastRefillTime + (60 * 60 * 1000);
+                const timeLeft = nextTime - Date.now();
+                
+                if (timeLeft > 0) {
+                    const minutes = Math.floor((timeLeft % (60 * 60 * 1000)) / (60 * 1000));
+                    const seconds = Math.floor((timeLeft % (60 * 1000)) / 1000);
+                    document.getElementById('nextRefill').textContent = 
+                        `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+                } else {
+                    refillSpins();
+                }
+            } else {
+                document.getElementById('nextRefill').textContent = '00:00';
+            }
+        }
+
+        function toggleAutoSpin() {
+            if (isSpinning) return;
+            
+            autoSpin = !autoSpin;
+            const toggle = document.querySelector('.Switch');
+            const status = document.getElementById('autoSpinStatus');
+            
+            if (autoSpin) {
+                toggle.classList.remove('Off');
+                status.textContent = 'AUTO: On';
+                if (spins > 0) spinWheel();
+            } else {
+                toggle.classList.add('Off');
+                status.textContent = 'AUTO: Off';
+            }
+        }
+
+        function updateMainTimer() {
+            const now = new Date();
+            document.getElementById('timer').innerHTML = 
+                `${String(23 - now.getHours()).padStart(2, '0')}<span>H</span> ` +
+                `${String(59 - now.getMinutes()).padStart(2, '0')}<span>M</span> ` +
+                `${String(59 - now.getSeconds()).padStart(2, '0')}<span>S</span>`;
+        }
+
+        // ============================================
+        // INICIALIZAÇÃO
+        // ============================================
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeWheel();
+            
+            updateSpinsDisplay();
+            updateMainTimer();
+            setInterval(updateMainTimer, 1000);
+            
+            updateNextRefillTimer();
+            setInterval(updateNextRefillTimer, 1000);
+            
+            const saved = localStorage.getItem('myRewards');
+            if (saved) {
+                myRewards = JSON.parse(saved);
+                document.getElementById('myRewardsCount').textContent = myRewards.length;
+                updateMyRewardsList();
+            }
+            
+            document.getElementById('userName').textContent = localStorage.getItem('userName') || 'Jogador';
+        });
+    </script>
+
+</body></html>
